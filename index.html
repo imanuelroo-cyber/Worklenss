@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WorkLens</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#f2f4f1;--surface:#fff;--ink:#14231f;--mute:#5c6b66;--line:#d9dfdb;--teal:#0f6b5c;--teal-ink:#fff;--sun:#f2b632;--sun-ink:#14231f;--good:#e3f3ec;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101a17;--surface:#18262f;--ink:#eaf1ee;--mute:#9db0a9;--line:#2a3b36;--teal:#3fb89f;--teal-ink:#0b1512;--sun:#f2b632;--good:#1b3a31;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101a17;--surface:#18262f;--ink:#eaf1ee;--mute:#9db0a9;--line:#2a3b36;--teal:#3fb89f;--teal-ink:#0b1512;--good:#1b3a31;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.45;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{padding:20px 18px 8px;max-width:560px;margin:0 auto}
+h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em}
+h1 span{background:linear-gradient(transparent 62%,var(--sun) 62%)}
+.sub{margin:4px 0 0;color:var(--mute);font-size:14px}
+main{max-width:560px;margin:0 auto;padding:8px 18px}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:8px 0 12px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:999px;font:600 13px inherit;font-family:inherit;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--teal);color:var(--teal-ink);border-color:var(--teal)}
+.job{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.job h2{margin:0;font-size:17px;font-weight:800}
+.co{color:var(--mute);font-size:13px;margin:2px 0 10px}
+.gaji{font-size:18px;font-weight:800;color:var(--teal)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:6px 0 12px}
+.row{display:flex;gap:8px}
+button.btn{flex:1;border:1px solid var(--line);background:transparent;color:var(--ink);padding:11px;border-radius:10px;font:600 14px inherit;font-family:inherit;cursor:pointer}
+button.btn.on{background:var(--sun);border-color:var(--sun);color:var(--sun-ink)}
+button.btn.main{background:var(--teal);border-color:var(--teal);color:var(--teal-ink)}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;border:0;background:none;color:var(--mute);padding:14px 8px;font:700 14px inherit;font-family:inherit;cursor:pointer}
+nav button[aria-current="true"]{color:var(--teal);box-shadow:inset 0 3px 0 var(--teal)}
+.badge{background:var(--sun);color:var(--sun-ink);border-radius:999px;padding:1px 8px;margin-left:6px;font-size:12px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end}
+.sheet[hidden]{display:none}
+.panel{background:var(--surface);width:100%;max-width:560px;margin:0 auto;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));max-height:85%;overflow:auto}
+.panel h2{margin:0;font-size:20px}
+dl{margin:14px 0;display:grid;grid-template-columns:120px 1fr;gap:10px 10px;font-size:14px}
+dt{color:var(--mute)}dd{margin:0;font-weight:600}
+.empty{text-align:center;color:var(--mute);padding:40px 10px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:100%;font-size:13px}
+th,td{padding:10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font-weight:800}
+tr:last-child td{border-bottom:0}
+td.k{color:var(--mute);width:84px;font-weight:600}
+td.best{background:var(--good);font-weight:800}
+.note{font-size:12px;color:var(--mute);margin:12px 0}
+.x{border:0;background:none;color:var(--mute);font:600 12px inherit;font-family:inherit;cursor:pointer;padding:4px 0}
+.rev{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}.rev p{margin:6px 0 0;font-size:14px}.rev b{color:var(--teal)}
+textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink);font-size:14px;font-family:inherit;margin:4px 0 10px;resize:vertical}
+:root{--bg:#f6fbf7;--surface:#fff;--ink:#10281c;--mute:#55695d;--line:#d5e4d9;--teal:#0e7a4b;--teal-ink:#fff;--sun:#f58220;--sun-ink:#1a1206;--good:#e0f3e6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a13;--surface:#162620;--ink:#eaf3ed;--mute:#9fb5a8;--line:#2a4034;--teal:#2fb877;--teal-ink:#07140d;--sun:#f58220;--sun-ink:#1a1206;--good:#1c3b2b}}
+:root[data-theme="dark"]{--bg:#0e1a13;--surface:#162620;--ink:#eaf3ed;--mute:#9fb5a8;--line:#2a4034;--teal:#2fb877;--teal-ink:#07140d;--sun:#f58220;--sun-ink:#1a1206;--good:#1c3b2b}
+body::before{background:var(--teal)}
+header{max-width:none;margin:0;padding:20px max(18px,calc((100% - 560px)/2)) 16px;background:var(--teal);color:var(--teal-ink)}
+header h1{color:var(--teal-ink)}
+.sub{color:var(--teal-ink);opacity:.9}
+nav button{font-size:12.5px;padding:14px 2px}
+.fld{display:block;margin:0 0 10px;font-size:13px;color:var(--mute);font-weight:600}
+.fld input,.fld textarea,.in{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:10px;padding:11px;background:var(--bg);color:var(--ink);font-size:15px;font-weight:400;font-family:inherit}
+.in{flex:1;min-width:0;margin:0}
+.pw{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;margin:4px 0 8px}
+.cvpage{width:794px;height:1123px;overflow:hidden;background:#fff;color:#1c2b22;font:14px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;transform-origin:top left}
+.cv{min-height:1123px}
+.cv h1{margin:0;font-size:36px;line-height:1.1;font-weight:800}
+.cv h3{margin:0 0 8px;font-size:14px;font-weight:800}
+.cv p{margin:2px 0 0}.cv ul{margin:4px 0 0;padding-left:18px}.cv li{margin:1px 0}
+.cv .it{margin-bottom:12px}.cv .it b{font-size:14.5px}.cv .it span{display:block;color:#5b6b61;font-size:12.5px}
+.cv .sec{margin-bottom:18px}
+.cv .sk{display:inline-block;background:#e0f3e6;color:#0e7a4b;border-radius:999px;padding:2px 10px;margin:0 6px 6px 0;font-size:12.5px;font-weight:600}
+.t0 .hd{background:#0e7a4b;color:#fff;padding:44px 48px 28px}
+.t0 .rl{display:inline-block;margin-top:10px;background:#f58220;color:#1a1206;padding:3px 12px;font-weight:700;border-radius:3px}
+.t0 .ct{margin-top:14px;font-size:13px}
+.t0 .bd{padding:28px 48px}
+.t0 h3{color:#0e7a4b;border-bottom:3px solid #f58220;padding-bottom:3px;display:inline-block}
+.t1{display:flex}
+.t1 .sd{width:270px;flex:none;background:#0e7a4b;color:#fff;padding:44px 26px}
+.t1 .sd h1{font-size:30px}
+.t1 .rl{margin:8px 0 22px;color:#ffd2a3;font-weight:700}
+.t1 .sd h3{color:#fff;border-bottom:3px solid #f58220;padding-bottom:3px;margin-top:22px;display:inline-block}
+.t1 .k{font-size:13px;margin:4px 0;word-break:break-word}
+.t1 .sd .sk{background:rgba(255,255,255,.18);color:#fff}
+.t1 .mn{flex:1;padding:44px 40px}
+.t1 .mn h3{color:#0e7a4b;border-left:5px solid #f58220;padding-left:10px}
+.t2{padding:52px 56px}
+.t2 h1{text-align:center;font-size:38px;color:#10281c}
+.t2 .rl{text-align:center;color:#0e7a4b;font-weight:700;margin-top:6px}
+.t2 .ct{text-align:center;font-size:13px;color:#55695d;margin-top:8px}
+.t2 hr{border:0;height:3px;background:linear-gradient(90deg,#0e7a4b 70%,#f58220 70%);margin:22px 0}
+.t2 .sec{display:grid;grid-template-columns:140px 1fr}
+.t2 h3{color:#0e7a4b}
+.cv .ft{object-fit:cover;display:block}
+.t0 .hd{position:relative;min-height:190px}
+.t0 .hd h1,.t0 .ct{max-width:520px}
+.t0 .ft{position:absolute;right:48px;top:30px;width:120px;height:150px;border-radius:10px;border:4px solid #f58220}
+.t1 .ft{width:150px;height:150px;border-radius:50%;border:4px solid #f58220;margin:0 auto 22px}
+.t2 .ft{width:120px;height:120px;border-radius:50%;border:4px solid #f58220;margin:0 auto 14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Work<span>Lens</span></h1>
+  <p class="sub" id="sub">Lihat gaji dan jam kerja sebelum melamar.</p>
+</header>
+<main id="main"></main>
+<nav>
+  <button id="t1" aria-current="true">Lowongan</button>
+  <button id="t3" aria-current="false">Perusahaan</button>
+  <button id="t2" aria-current="false">Bandingkan<span class="badge" id="cnt" hidden>0</span></button>
+  <button id="t4" aria-current="false">Buat CV</button>
+</nav>
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel"></div></div>
+<div id="cvoff" style="position:fixed;left:-10000px;top:0;width:794px"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+var JOBS=[
+{id:1,judul:'Juru Masak',co:'Rumah Makan Sedap Rasa',kota:'Jakarta Selatan',min:4.2,max:5.0,jam:9,hari:6,libur:4,cuti:12,shift:'10.00–19.00',tunj:['Makan 2x sehari','Bonus akhir tahun']},
+{id:2,judul:'Koki Panggang',co:'Warung Bakar Nusantara',kota:'Jakarta Timur',min:4.5,max:5.5,jam:8,hari:6,libur:4,cuti:12,shift:'15.00–23.00',tunj:['Makan','Transportasi','Tunjangan hari raya']},
+{id:3,judul:'Kasir',co:'Toko Maju Jaya',kota:'Jakarta Barat',min:4.0,max:4.6,jam:8,hari:6,libur:4,cuti:12,shift:'09.00–17.00',tunj:['Makan siang','BPJS']},
+{id:4,judul:'Admin Gudang',co:'Logistik Cepat Tiba',kota:'Jakarta Utara',min:4.8,max:5.6,jam:8,hari:5,libur:8,cuti:12,shift:'08.00–16.00',tunj:['BPJS lengkap','Transportasi','Lembur dibayar']},
+{id:5,judul:'Pelayan Kafe',co:'Kopi Sudut Kota',kota:'Jakarta Pusat',min:4.0,max:4.8,jam:8,hari:6,libur:4,cuti:12,shift:'11.00–19.00',tunj:['Makan','Bagi hasil tip']},
+{id:6,judul:'Staf Layanan Pelanggan',co:'Toko Daring Belanja Ria',kota:'Jakarta Selatan',min:5.0,max:6.2,jam:8,hari:5,libur:8,cuti:12,shift:'09.00–17.00',tunj:['BPJS lengkap','Pulsa','Bonus kinerja']},
+{id:7,judul:'Kurir Antar Makanan',co:'Antar Kilat',kota:'Jakarta Timur',min:3.8,max:6.5,jam:10,hari:6,libur:4,cuti:0,shift:'Bebas atur sendiri',tunj:['Bonus per pesanan','Asuransi kecelakaan']},
+{id:8,judul:'Asisten Dapur',co:'Hotel Melati Indah',kota:'Jakarta Pusat',min:4.6,max:5.4,jam:8,hari:5,libur:8,cuti:12,shift:'Bergilir 3 shift',tunj:['Makan','Seragam','BPJS lengkap','Tunjangan hari raya']}
+];
+var KOTA=['Semua','Jakarta Selatan','Jakarta Timur','Jakarta Barat','Jakarta Utara','Jakarta Pusat'];
+var COS=[
+{n:'Rumah Makan Sedap Rasa',th:2012,k:25,b:'Rumah makan',d:'Masakan rumahan dengan tiga cabang di Jakarta.',f:['Makan karyawan','Seragam','Musala','Ruang istirahat'],u:[{r:4,t:'Atasan ramah, tapi akhir pekan sangat ramai.',w:'2 tahun'},{r:4,t:'Gaji tepat waktu dan dapur bersih.',w:'8 bulan'}]},
+{n:'Warung Bakar Nusantara',th:2016,k:12,b:'Warung makan bakar',d:'Warung bakar dengan dua cabang, paling ramai pada malam hari.',f:['Makan karyawan','Seragam','Uang transportasi'],u:[{r:5,t:'Dapur tertata dan lembur selalu dibayar.',w:'1 tahun'},{r:4,t:'Malam ramai dan capek, tapi rekan kerja kompak.',w:'6 bulan'}]},
+{n:'Toko Maju Jaya',th:2008,k:40,b:'Toko kelontong dan swalayan kecil',d:'Toko keluarga yang sudah lama melayani warga sekitar.',f:['Makan siang','BPJS','Ruang ganti'],u:[{r:3,t:'Berdiri lama saat jaga kasir, istirahat singkat.',w:'1 tahun'},{r:4,t:'Gaji tidak pernah telat.',w:'2 tahun'}]},
+{n:'Logistik Cepat Tiba',th:2015,k:120,b:'Pengiriman barang',d:'Perusahaan pengiriman dengan gudang besar di Jakarta Utara.',f:['BPJS lengkap','Pelatihan keselamatan','Mes sementara'],u:[{r:4,t:'Jam kerja jelas dan akhir pekan libur.',w:'1 tahun'},{r:4,t:'Lembur dihitung rapi.',w:'10 bulan'}]},
+{n:'Kopi Sudut Kota',th:2019,k:15,b:'Kedai kopi',d:'Kedai kopi kecil di pusat kota dengan pelanggan tetap.',f:['Minum gratis','Makan','Seragam'],u:[{r:4,t:'Suasana santai dan tip dibagi adil.',w:'8 bulan'},{r:3,t:'Akhir pekan penuh pengunjung.',w:'5 bulan'}]},
+{n:'Toko Daring Belanja Ria',th:2018,k:200,b:'Toko daring',d:'Toko daring dengan tim layanan pelanggan yang besar.',f:['BPJS lengkap','Pulsa','Pelatihan','Kantin'],u:[{r:4,t:'Target jelas dan bonus sesuai janji.',w:'1 tahun'},{r:3,t:'Sangat sibuk saat promo besar.',w:'7 bulan'}]},
+{n:'Antar Kilat',th:2017,k:800,b:'Antar makanan',d:'Layanan antar makanan dengan mitra kurir di seluruh Jakarta.',f:['Asuransi kecelakaan','Pelatihan keselamatan berkendara'],u:[{r:3,t:'Pendapatan naik turun tergantung keramaian.',w:'1 tahun'},{r:4,t:'Jam bebas, cocok untuk kerja sambilan.',w:'6 bulan'}]},
+{n:'Hotel Melati Indah',th:2005,k:150,b:'Hotel',d:'Hotel bintang tiga di pusat kota dengan dapur besar.',f:['Makan','Seragam','BPJS lengkap','Asrama'],u:[{r:4,t:'Shift bergilir, tapi jadwal diumumkan jauh hari.',w:'2 tahun'},{r:5,t:'Dapur rapi dan bersih, ada pelatihan.',w:'1 tahun'}]}
+];
+var saya=[],cosAktif=-1,bin=0;
+try{var s2=localStorage.getItem('wl_ulasan');if(s2)saya=JSON.parse(s2)}catch(e){}
+function cari(n){return COS.filter(function(c){return c.n===n})[0]}
+function semuaU(n){return cari(n).u.concat(saya.filter(function(x){return x.co===n}))}
+function rataN(n){var u=semuaU(n),t=0;u.forEach(function(x){t+=x.r});return t/u.length}
+function rata(n){return rataN(n).toFixed(1).replace('.',',')}
+function bintang(r){return '★★★★★'.slice(0,r)+'☆☆☆☆☆'.slice(0,5-r)}
+function perusahaan(){
+  var h='';
+  if(cosAktif<0){
+    COS.forEach(function(c,i){h+='<article class="job"><h2>'+esc(c.n)+'</h2><p class="co">'+esc(c.b)+' · berdiri '+c.th+'</p><div class="meta"><span>★ '+rata(c.n)+' dari '+semuaU(c.n).length+' ulasan</span><span>'+c.k+' karyawan</span></div><button class="btn" style="width:100%" data-co="'+i+'">Lihat profil dan ulasan</button></article>'});
+    return h+'<p class="note">Profil dan ulasan di sini hanya contoh untuk versi awal.</p>';
+  }
+  var c=COS[cosAktif];
+  var lw=JOBS.filter(function(j){return j.co===c.n}).map(function(j){return esc(j.judul)}).join(', ')||'Belum ada';
+  h='<button class="x" data-bk="1">‹ Semua perusahaan</button><article class="job"><h2>'+esc(c.n)+'</h2><p class="co">'+esc(c.b)+'</p><p style="margin:0;font-size:14px">'+esc(c.d)+'</p><dl><dt>Berdiri</dt><dd>'+c.th+'</dd><dt>Karyawan</dt><dd>'+c.k+' orang</dd><dt>Fasilitas</dt><dd>'+c.f.map(esc).join(', ')+'</dd><dt>Lowongan</dt><dd>'+lw+'</dd></dl></article>';
+  h+='<h2 style="font-size:17px;margin:16px 0 8px">Ulasan pekerja · ★ '+rata(c.n)+'</h2>';
+  semuaU(c.n).forEach(function(u){h+='<div class="rev"><b>'+bintang(u.r)+'</b> <span class="note">Bekerja '+esc(u.w)+'</span><p>'+esc(u.t)+'</p></div>'});
+  h+='<div class="job"><h2 style="font-size:16px;margin-bottom:8px">Tulis ulasanmu</h2><div class="filters">'+[1,2,3,4,5].map(function(n){return '<button class="chip" aria-pressed="'+(bin===n)+'" data-bin="'+n+'">'+n+' ★</button>'}).join('')+'</div><textarea id="ut" rows="3" maxlength="300" placeholder="Ceritakan pengalaman kerjamu: gaji, jam kerja, suasana."></textarea><p class="note" id="pesan" style="margin:0 0 8px"></p><button class="btn main" style="width:100%" data-kirim="1">Kirim ulasan</button></div>';
+  return h;
+}
+var SK=['Memasak','Menggoreng','Membakar','Menjaga kebersihan dapur','Melayani pelanggan','Menghitung uang','Mengatur stok barang','Kerja sama tim','Disiplin dan tepat waktu','Cepat belajar','Mengendarai motor'];
+var CVM=['Hijau Rapi','Oranye Modern','Putih Bersih'];
+function cvKosong(k){return k==='pend'?{s:'',j:'',t:''}:{t:'',p:'',w:'',d:''}}
+function baru(){return {nama:'',tuju:'',hp:'',email:'',kota:'',ring:'',pend:[cvKosong('pend')],peng:[cvKosong('peng')],skill:[],tpl:0}}
+function contoh(){return {nama:'Budi Santoso',tuju:'Kasir',hp:'0812-3456-7890',email:'budi.santoso@email.com',kota:'Bandung',ring:'Pekerja yang rajin dan jujur, berpengalaman melayani pembeli dan mencatat penjualan harian. Disiplin, tepat waktu, dan siap belajar hal baru.',pend:[{s:'SMA Negeri 5 Bandung',j:'Jurusan IPA',t:'2020'}],peng:[{t:'Toko Sumber Rezeki',p:'Kasir',w:'2021 – sekarang',d:'Melayani pembeli dengan ramah\nMenghitung uang dan mencatat penjualan\nMerapikan barang di rak'}],skill:['Melayani pelanggan','Menghitung uang','Disiplin dan tepat waktu','Kerja sama tim'],tpl:cv.tpl||0}}
+var cv=baru(),dl=null;
+try{var s3=localStorage.getItem('wl_cv');if(s3)cv=Object.assign(cv,JSON.parse(s3))}catch(e){}
+if(window.claude&&window.claude.use){window.claude.use('downloads').then(function(d){dl=d},function(){})}
+function cvSave(){try{localStorage.setItem('wl_cv',JSON.stringify(cv))}catch(e){}}
+function fld(lab,attr,val,ph,tipe){return '<label class="fld">'+lab+'<input '+attr+' value="'+esc(val)+'" placeholder="'+esc(ph)+'"'+(tipe?' type="'+tipe+'"':'')+'></label>'}
+function sec(t,c){return c?'<div class="sec"><h3>'+t+'</h3><div>'+c+'</div></div>':''}
+function bantuRing(){var t=cv.tuju||'pekerjaan yang sesuai',p=cv.peng.filter(function(x){return x.t||x.p})[0],s=cv.skill.slice(0,3).map(function(x){return x.toLowerCase()});return 'Pencari kerja yang rajin dan jujur, melamar sebagai '+t+'. '+(p?'Pernah bekerja'+(p.p?' sebagai '+p.p:'')+(p.t?' di '+p.t:'')+'. ':'Siap belajar dari nol dan bekerja sungguh-sungguh. ')+(s.length?'Terampil dalam '+s.join(', ')+'. ':'')+'Disiplin, tepat waktu, dan mau bekerja dalam tim.'}
+function fotoUi(){return '<div class="fld">Foto (boleh dikosongkan)<div class="row" style="align-items:center;margin-top:6px">'+(cv.foto&&cv.foto.indexOf('data:image/')===0?'<img src="'+cv.foto+'" alt="Foto CV" style="width:64px;height:80px;object-fit:cover;border-radius:8px;border:1px solid var(--line)">':'')+'<button class="btn" data-cfpilih="1">'+(cv.foto?'Ganti foto':'Pilih foto')+'</button>'+(cv.foto?'<button class="btn" data-cfhapus="1">Hapus foto</button>':'')+'<input type="file" accept="image/*" id="fotoin" hidden></div><p class="note" style="margin:6px 0 0">Pakai foto wajah menghadap depan, pakaian rapi, latar polos.</p></div>'}
+document.addEventListener('change',function(e){var t=e.target;if(t.id!=='fotoin'||!t.files||!t.files[0])return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var W=300,H=375,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d'),s=Math.max(W/im.width,H/im.height),w=im.width*s,h=im.height*s;x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(im,(W-w)/2,(H-h)/2,w,h);cv.foto=c.toDataURL('image/jpeg',0.85);cvSave();render()};im.src=r.result};r.readAsDataURL(t.files[0])});
+function cvTab(){
+  var h='<div class="job"><h2>Buat CV tanpa ribet</h2><p class="co" style="margin-bottom:10px">Isi data di bawah, pilih model CV, lalu unduh sebagai PDF. Belum tahu cara mengisinya? Ketuk "Isi contoh".</p><div class="row"><button class="btn" data-ccontoh="1">Isi contoh</button><button class="btn" data-creset="1">Kosongkan</button></div></div>';
+  h+='<div class="job"><h2>Langkah 1: Data diri</h2>'+fld('Nama lengkap','data-f="nama"',cv.nama,'Contoh: Budi Santoso')+fld('Pekerjaan yang dituju','data-f="tuju"',cv.tuju,'Contoh: Kasir')+fld('Nomor HP','data-f="hp"',cv.hp,'0812-3456-7890','tel')+fld('Email','data-f="email"',cv.email,'nama@email.com','email')+fld('Kota tempat tinggal','data-f="kota"',cv.kota,'Contoh: Jakarta Timur')+fotoUi()+'</div>';
+  h+='<div class="job"><h2>Langkah 2: Pendidikan</h2>';
+  cv.pend.forEach(function(x,i){h+='<div class="rev">'+fld('Nama sekolah','data-l="pend:'+i+':s"',x.s,'Contoh: SMA Negeri 1')+fld('Jurusan','data-l="pend:'+i+':j"',x.j,'Contoh: IPS')+fld('Tahun lulus','data-l="pend:'+i+':t"',x.t,'Contoh: 2020')+(cv.pend.length>1?'<button class="x" data-cdel="pend:'+i+'">Hapus</button>':'')+'</div>'});
+  h+='<button class="btn" style="width:100%" data-cadd="pend">+ Tambah pendidikan</button></div>';
+  h+='<div class="job"><h2>Langkah 3: Pengalaman kerja</h2><p class="co">Belum pernah bekerja? Kosongkan saja, isi keahlian di bawah.</p>';
+  cv.peng.forEach(function(x,i){h+='<div class="rev">'+fld('Nama tempat kerja','data-l="peng:'+i+':t"',x.t,'Contoh: Toko Sumber Rezeki')+fld('Jabatan','data-l="peng:'+i+':p"',x.p,'Contoh: Kasir')+fld('Lama bekerja','data-l="peng:'+i+':w"',x.w,'Contoh: 2021 – sekarang')+'<label class="fld">Tugas (satu baris satu tugas)<textarea rows="3" data-l="peng:'+i+':d" placeholder="Contoh: Melayani pembeli dengan ramah">'+esc(x.d)+'</textarea></label>'+(cv.peng.length>1?'<button class="x" data-cdel="peng:'+i+'">Hapus</button>':'')+'</div>'});
+  h+='<button class="btn" style="width:100%" data-cadd="peng">+ Tambah pengalaman</button></div>';
+  var all=SK.concat(cv.skill.filter(function(s){return SK.indexOf(s)<0}));
+  h+='<div class="job"><h2>Langkah 4: Keahlian</h2><p class="co">Ketuk yang sesuai denganmu.</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">'+all.map(function(s){return '<button class="chip" aria-pressed="'+(cv.skill.indexOf(s)>-1)+'" data-csk="'+esc(s)+'">'+esc(s)+'</button>'}).join('')+'</div><div class="row"><input id="sknew" class="in" placeholder="Tambah keahlian lain" maxlength="40"><button class="btn" style="flex:none;padding:11px 16px" data-cskadd="1">Tambah</button></div></div>';
+  h+='<div class="job"><h2>Langkah 5: Ringkasan diri</h2><label class="fld">Dua atau tiga kalimat tentang dirimu<textarea id="ring" rows="4" data-f="ring" placeholder="Contoh: Pekerja yang rajin dan jujur...">'+esc(cv.ring)+'</textarea></label><button class="btn" style="width:100%" data-cring="1">Bantu tulis ringkasan</button></div>';
+  h+='<div class="job"><h2>Langkah 6: Pilih model dan unduh</h2><div class="filters">'+CVM.map(function(m,i){return '<button class="chip" aria-pressed="'+(cv.tpl===i)+'" data-ctpl="'+i+'">'+m+'</button>'}).join('')+'</div><div class="pw" id="pw"><div class="cvpage" id="cvpage"></div></div><p class="note">Isi yang terlalu panjang akan lanjut ke halaman kedua di PDF.</p><p class="note" id="cvmsg" style="margin-top:0"></p><button class="btn main" style="width:100%" data-cunduh="1">Unduh CV (PDF)</button><p class="note">Mau melihat desain lain? <a href="https://www.canva.com/resumes/templates/" target="_blank" rel="noopener" style="color:var(--teal)">Lihat contoh CV di Canva</a>.</p></div>';
+  return h;
+}
+function cvHtml(){
+  var kt=[cv.hp,cv.email,cv.kota].filter(Boolean).map(esc);
+  var pd=cv.pend.filter(function(x){return x.s}).map(function(x){return '<div class="it"><b>'+esc(x.s)+'</b><span>'+esc([x.j,x.t].filter(Boolean).join(' · '))+'</span></div>'}).join('');
+  var pg=cv.peng.filter(function(x){return x.t||x.p}).map(function(x){var ls=(x.d||'').split('\n').map(function(l){return l.trim()}).filter(Boolean);return '<div class="it"><b>'+esc([x.p,x.t].filter(Boolean).join(' · '))+'</b><span>'+esc(x.w||'')+'</span>'+(ls.length?'<ul>'+ls.map(function(l){return '<li>'+esc(l)+'</li>'}).join('')+'</ul>':'')+'</div>'}).join('');
+  var sk=cv.skill.map(function(x){return '<span class="sk">'+esc(x)+'</span>'}).join('');
+  var rg=cv.ring?'<p>'+esc(cv.ring)+'</p>':'';
+  var nm=esc(cv.nama||'Nama Lengkap'),rl=esc(cv.tuju||'Pekerjaan yang dituju'),ft=(cv.foto&&cv.foto.indexOf('data:image/')===0)?'<img class="ft" src="'+cv.foto+'" alt="">':'';
+  if(cv.tpl===1)return '<div class="cv t1"><div class="sd">'+ft+'<h1>'+nm+'</h1><div class="rl">'+rl+'</div>'+(kt.length?'<h3>Kontak</h3>'+kt.map(function(k){return '<div class="k">'+k+'</div>'}).join(''):'')+(sk?'<h3>Keahlian</h3><div style="margin-top:6px">'+sk+'</div>':'')+'</div><div class="mn">'+sec('Ringkasan',rg)+sec('Pengalaman kerja',pg)+sec('Pendidikan',pd)+'</div></div>';
+  var main=sec('Ringkasan',rg)+sec('Pengalaman kerja',pg)+sec('Pendidikan',pd)+sec('Keahlian',sk);
+  if(cv.tpl===2)return '<div class="cv t2">'+ft+'<h1>'+nm+'</h1><div class="rl">'+rl+'</div><div class="ct">'+kt.join(' &nbsp;·&nbsp; ')+'</div><hr>'+main+'</div>';
+  return '<div class="cv t0"><div class="hd">'+ft+'<h1>'+nm+'</h1><div class="rl">'+rl+'</div><div class="ct">'+kt.join(' &nbsp;|&nbsp; ')+'</div></div><div class="bd">'+main+'</div></div>';
+}
+function cvPrev(){var pg=document.getElementById('cvpage');if(!pg)return;pg.innerHTML=cvHtml();var pw=document.getElementById('pw'),s=pw.clientWidth/794;pg.style.transform='scale('+s+')';pw.style.height=(1123*s)+'px'}
+function cvMsg(t){var m=document.getElementById('cvmsg');if(m)m.textContent=t}
+function cvUnduh(){
+  if(!cv.nama.trim()){cvMsg('Isi nama lengkap dulu.');return}
+  if(!window.jspdf||!window.html2canvas){cvMsg('Pembuat PDF belum siap. Coba lagi sebentar lagi.');return}
+  
+  var off=document.getElementById('cvoff');
+  off.innerHTML='<div class="cvpage" style="height:auto;min-height:1123px;overflow:visible">'+cvHtml()+'</div>';
+  cvMsg('Menyiapkan PDF...');
+  var doc=new window.jspdf.jsPDF({unit:'pt',format:'a4'});
+  doc.html(off.firstElementChild,{x:0,y:0,width:595.28,windowWidth:794,callback:function(d){
+    var n=cv.nama.trim().replace(/[^A-Za-z0-9]+/g,'-')||'Saya';
+    var fn='CV-'+n+'.pdf',bl=d.output('blob');
+    if(dl){dl.save({filename:fn,data:bl}).then(function(){cvMsg('CV sudah tersimpan.')},function(er){cvMsg(er&&er.code==='declined'?'Unduhan dibatalkan.':'Gagal menyimpan. Coba lagi.')})}
+    else{var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=fn;document.body.appendChild(a);a.click();a.remove();cvMsg('CV sudah tersimpan.')}
+  }});
+}
+document.addEventListener('input',function(e){var t=e.target;if(t.dataset&&t.dataset.f){cv[t.dataset.f]=t.value}else if(t.dataset&&t.dataset.l){var p=t.dataset.l.split(':');cv[p[0]][+p[1]][p[2]]=t.value}else return;cvSave();cvPrev()});
+window.addEventListener('resize',cvPrev);
+var pilih=[],kota='Semua',tab=1;
+try{var s=localStorage.getItem('wl_pilih');if(s)pilih=JSON.parse(s).filter(function(i){return JOBS.some(function(j){return j.id===i})}).slice(0,3)}catch(e){}
+function simpan(){try{localStorage.setItem('wl_pilih',JSON.stringify(pilih))}catch(e){}}
+function rp(x){return 'Rp'+x.toFixed(1).replace('.',',')+' jt'}
+function jamMinggu(j){return j.jam*j.hari}
+function perJam(j){return Math.round(((j.min+j.max)/2)*1000000/(jamMinggu(j)*4.33)/100)*100}
+function rpFull(n){return 'Rp'+n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function byId(i){return JOBS.filter(function(j){return j.id===i})[0]}
+function ada(i){return pilih.indexOf(i)>-1}
+function toggle(i){
+  if(ada(i)){pilih=pilih.filter(function(x){return x!==i})}
+  else if(pilih.length>=3){alert3();return}
+  else pilih.push(i);
+  simpan();render();
+}
+function alert3(){var m=document.getElementById('sub');m.textContent='Maksimal 3 lowongan. Hapus satu dulu.'}
+function render(){
+  var c=document.getElementById('cnt');c.textContent=pilih.length;c.hidden=!pilih.length;
+  document.getElementById('t1').setAttribute('aria-current',tab===1);
+  document.getElementById('t2').setAttribute('aria-current',tab===2);
+  document.getElementById('t3').setAttribute('aria-current',tab===3);
+  document.getElementById('t4').setAttribute('aria-current',tab===4);
+  document.getElementById('sub').textContent=tab===1?'Lihat gaji dan jam kerja sebelum melamar.':tab===2?'Bandingkan sampai 3 lowongan sekaligus.':tab===3?'Kenali perusahaan lewat ulasan pekerjanya.':'Buat CV sendiri, langkah demi langkah.';
+  document.getElementById('main').innerHTML=tab===1?daftar():tab===2?banding():tab===3?perusahaan():cvTab();
+  if(tab===4)cvPrev();
+}
+function daftar(){
+  var h='<div class="filters" role="group" aria-label="Pilih wilayah">';
+  KOTA.forEach(function(k){h+='<button class="chip" aria-pressed="'+(k===kota)+'" data-k="'+k+'">'+k+'</button>'});
+  h+='</div>';
+  var list=JOBS.filter(function(j){return kota==='Semua'||j.kota===kota});
+  if(!list.length)return h+'<p class="empty">Belum ada lowongan di wilayah ini.</p>';
+  list.forEach(function(j){
+    h+='<article class="job"><h2>'+esc(j.judul)+'</h2><p class="co">'+esc(j.co)+' · '+esc(j.kota)+'</p>'+
+    '<div class="gaji">'+rp(j.min)+' – '+rp(j.max)+'<span style="font-weight:600;font-size:13px;color:var(--mute)"> /bulan</span></div>'+
+    '<div class="meta"><span>★ '+rata(j.co)+'</span><span>'+j.jam+' jam/hari</span><span>'+j.hari+' hari kerja/minggu</span><span>Libur '+j.libur+' hari/bulan</span></div>'+
+    '<div class="row"><button class="btn" data-d="'+j.id+'">Lihat rincian</button>'+
+    '<button class="btn'+(ada(j.id)?' on':'')+'" data-p="'+j.id+'">'+(ada(j.id)?'Dipilih ✓':'Bandingkan')+'</button></div></article>';
+  });
+  return h+'<p class="note">Data di sini hanya contoh untuk versi awal.</p>';
+}
+function banding(){
+  if(pilih.length<2){
+    return '<p class="empty">'+(pilih.length?'Pilih satu lowongan lagi untuk mulai membandingkan.':'Belum ada lowongan dipilih.')+'<br><br><button class="btn main" id="ke1" style="max-width:240px">Pilih lowongan</button></p>';
+  }
+  var js=pilih.map(byId);
+  var tengah=js.map(function(j){return(j.min+j.max)/2});
+  var pj=js.map(perJam),jm=js.map(jamMinggu),lb=js.map(function(j){return j.libur});
+  var bestG=Math.max.apply(null,tengah),bestP=Math.max.apply(null,pj),bestJ=Math.min.apply(null,jm),bestL=Math.max.apply(null,lb);
+  function baris(k,fn,cek){var r='<tr><td class="k">'+k+'</td>';js.forEach(function(j,i){r+='<td'+(cek&&cek(i)?' class="best"':'')+'>'+fn(j,i)+'</td>'});return r+'</tr>'}
+  var t='<div class="scroll"><table><thead><tr><th></th>';
+  js.forEach(function(j){t+='<th>'+esc(j.judul)+'<br><button class="x" data-p="'+j.id+'">Hapus</button></th>'});
+  t+='</tr></thead><tbody>';
+  t+=baris('Gaji',function(j){return rp(j.min)+'–'+rp(j.max).replace(' jt','')+' jt'},function(i){return tengah[i]===bestG});
+  t+=baris('Gaji per jam',function(j,i){return rpFull(pj[i])},function(i){return pj[i]===bestP});
+  t+=baris('Jam kerja',function(j,i){return j.jam+' jam/hari<br>'+jm[i]+' jam/minggu'},function(i){return jm[i]===bestJ});
+  t+=baris('Waktu',function(j){return esc(j.shift)});
+  t+=baris('Libur',function(j){return j.libur+' hari/bulan'},function(i){return lb[i]===bestL});
+  t+=baris('Cuti',function(j){return j.cuti?j.cuti+' hari/tahun':'Tidak ada'});
+  t+=baris('Tunjangan',function(j){return j.tunj.map(esc).join('<br>')});
+  var rt=js.map(function(j){return rataN(j.co)}),bestR=Math.max.apply(null,rt);
+  t+=baris('Nilai pekerja',function(j){return '★ '+rata(j.co)},function(i){return rt[i]===bestR});
+  t+=baris('Fasilitas',function(j){return cari(j.co).f.map(esc).join('<br>')});
+  t+=baris('Lokasi',function(j){return esc(j.kota)});
+  t+='</tbody></table></div><p class="note">Sel hijau menandai yang terbaik di barisnya. Gaji per jam dihitung dari gaji tengah dibagi jam kerja sebulan.</p>';
+  return t;
+}
+function rincian(i){
+  var j=byId(i);
+  document.getElementById('panel').innerHTML='<h2>'+esc(j.judul)+'</h2><p class="co">'+esc(j.co)+' · '+esc(j.kota)+'</p>'+
+  '<dl><dt>Gaji</dt><dd>'+rp(j.min)+' – '+rp(j.max)+' /bulan</dd>'+
+  '<dt>Gaji per jam</dt><dd>sekitar '+rpFull(perJam(j))+'</dd>'+
+  '<dt>Tunjangan</dt><dd>'+j.tunj.map(esc).join(', ')+'</dd>'+
+  '<dt>Jam kerja</dt><dd>'+j.jam+' jam/hari, '+j.hari+' hari/minggu ('+jamMinggu(j)+' jam/minggu)</dd>'+
+  '<dt>Waktu kerja</dt><dd>'+esc(j.shift)+'</dd>'+
+  '<dt>Hari libur</dt><dd>'+j.libur+' hari/bulan</dd>'+
+  '<dt>Cuti</dt><dd>'+(j.cuti?j.cuti+' hari/tahun':'Tidak ada')+'</dd></dl>'+
+  '<p class="note">Nilai pekerja: ★ '+rata(j.co)+' dari '+semuaU(j.co).length+' ulasan</p><div class="row" style="margin-bottom:8px"><button class="btn" data-co="'+COS.indexOf(cari(j.co))+'">Profil dan ulasan</button></div><div class="row"><button class="btn" data-tutup="1">Tutup</button><button class="btn main" data-p2="'+j.id+'">'+(ada(j.id)?'Hapus dari perbandingan':'Tambah ke perbandingan')+'</button></div>';
+  document.getElementById('sheet').hidden=false;
+}
+function tutup(){document.getElementById('sheet').hidden=true}
+document.addEventListener('click',function(e){
+  var b=e.target.closest('button');
+  if(e.target.id==='sheet'){tutup();return}
+  if(!b)return;
+  if(b.dataset.k){kota=b.dataset.k;render()}
+  else if(b.dataset.d){rincian(+b.dataset.d)}
+  else if(b.dataset.p){toggle(+b.dataset.p)}
+  else if(b.dataset.p2){toggle(+b.dataset.p2);tutup()}
+  else if(b.dataset.tutup){tutup()}
+  else if(b.id==='t1'){tab=1;render()}
+  else if(b.id==='t2'){tab=2;render()}
+  else if(b.id==='ke1'){tab=1;render()}
+  else if(b.id==='t3'){tab=3;cosAktif=-1;render()}
+  else if(b.id==='t4'){tab=4;render();window.scrollTo(0,0)}
+  else if(b.dataset.ctpl){cv.tpl=+b.dataset.ctpl;cvSave();document.querySelectorAll('[data-ctpl]').forEach(function(x){x.setAttribute('aria-pressed',(+x.dataset.ctpl)===cv.tpl)});cvPrev()}
+  else if(b.dataset.cadd){cv[b.dataset.cadd].push(cvKosong(b.dataset.cadd));cvSave();render()}
+  else if(b.dataset.cdel){var q=b.dataset.cdel.split(':');cv[q[0]].splice(+q[1],1);if(!cv[q[0]].length)cv[q[0]].push(cvKosong(q[0]));cvSave();render()}
+  else if(b.dataset.csk){var sk=b.dataset.csk,ix=cv.skill.indexOf(sk);if(ix>-1)cv.skill.splice(ix,1);else cv.skill.push(sk);b.setAttribute('aria-pressed',ix<0);cvSave();cvPrev()}
+  else if(b.dataset.cskadd){var nv=document.getElementById('sknew').value.trim();if(nv&&cv.skill.indexOf(nv)<0){cv.skill.push(nv);cvSave();render()}}
+  else if(b.dataset.cring){cv.ring=bantuRing();cvSave();document.getElementById('ring').value=cv.ring;cvPrev()}
+  else if(b.dataset.ccontoh){cv=contoh();cvSave();render()}
+  else if(b.dataset.creset){cv=baru();cvSave();render()}
+  else if(b.dataset.cunduh){cvUnduh()}
+  else if(b.dataset.cfpilih){document.getElementById('fotoin').click()}
+  else if(b.dataset.cfhapus){cv.foto='';cvSave();render()}
+  else if(b.dataset.co){cosAktif=+b.dataset.co;tab=3;tutup();render();window.scrollTo(0,0)}
+  else if(b.dataset.bk){cosAktif=-1;render();window.scrollTo(0,0)}
+  else if(b.dataset.bin){var v=document.getElementById('ut').value;bin=+b.dataset.bin;render();document.getElementById('ut').value=v}
+  else if(b.dataset.kirim){
+    var ut=document.getElementById('ut'),tx=ut.value.trim(),ps=document.getElementById('pesan');
+    if(!bin){ps.textContent='Pilih bintang dulu.';return}
+    if(tx.length<10){ps.textContent='Tulis minimal 10 huruf.';return}
+    saya.push({co:COS[cosAktif].n,r:bin,t:tx,w:'(ulasanmu)'});
+    try{localStorage.setItem('wl_ulasan',JSON.stringify(saya))}catch(e){}
+    bin=0;render()
+  }
+});
+render();
+</script>
+</body>
+</html>
